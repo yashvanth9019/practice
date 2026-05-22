@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Manager - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <div class="glass-panel wide">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Welcome, {{ user.name }}</h2>
+            <a href="/logout" class="btn"
+                style="width: auto; padding: 10px 20px; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border);">Logout</a>
+        </div>
+
+        <!-- Summary Box for Calculation -->
+        <div class="summary-box">
+            <div class="summary-item">
+                <h4>Monthly Allowance</h4>
+                <p>₹<span id="allowance-display">{{ user.allowance }}</span></p>
+            </div>
+            <div class="summary-item">
+                <h4>Total Expenses</h4>
+                <p>₹<span id="total-expenses-display">0.00</span></p>
+            </div>
+            <div class="summary-item">
+                <h4>Remaining Balance</h4>
+                <p class="highlight">₹<span id="remaining-balance-display">0.00</span></p>
+            </div>
+            <div style="display: flex; align-items: center;">
+                <button id="calculate-btn" class="btn" style="margin: 0; padding: 10px 20px;">Calculate</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left Column: Forms -->
+            <div class="dashboard-card">
+                <h3>Set Monthly Allowance</h3>
+                <form method="POST" action="/allowance">
+                    <input type="number" step="0.01" name="allowance" placeholder="Allowance Amount (₹)"
+                        value="{{ user.allowance }}" required>
+                    <button type="submit">Save Allowance</button>
+                </form>
+
+                <h3 style="margin-top: 30px;">Add New Expense</h3>
+                <form method="POST" action="/add_expense">
+                    <input type="text" name="title" placeholder="Expense Title" required>
+                    <input type="number" step="0.01" name="amount" placeholder="Amount (₹)" required>
+                    <button type="submit">Add Expense</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Graph and Data -->
+            <div class="dashboard-card">
+                <h3>Expense Overview</h3>
+                <canvas id="chart" width="400" height="250"></canvas>
+            </div>
+        </div>
+
+        <!-- Expense Table -->
+        <h3 style="margin-top: 40px; text-align: left;">Recent Expenses</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td>{{ e.title }}</td>
+                        <td class="expense-amount" data-amount="{{ e.amount }}">₹{{ e.amount }}</td>
+                        <td>{{ e.date }}</td>
+                        <td><a href="/delete/{{ e._id }}">Delete</a></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted);">No expenses added yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>
